@@ -1,8 +1,14 @@
-## HtsGram messenger for Android
+# HtsGram messenger for Android
 
 [HtsGram](https://github.com) is an **unofficial** messenger client for the Telegram platform, built on the [Telegram for Android](https://github.com/TelegramMessenger/Telegram-Android) source code.
 
+**Website:** https://htsgram.haotis.top/
+
+**Telegram:** https://t.me/HtsGram
+
 Package name: `top.haotis.htsgram`
+
+---
 
 ## Creating your HtsGram Application
 
@@ -26,18 +32,22 @@ MTproto protocol manuals: https://core.telegram.org/mtproto
 You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
 
 1. Clone the HtsGram source code with its submodules:
+
    ```bash
    git clone --recursive --shallow-submodules <REPO_URL> HtsGram
    ```
+
    In case you forgot the `--recursive` flag, change to the `HtsGram` directory and run:
+
    ```bash
    git submodule init && git submodule update --init --recursive --depth=1
    ```
-2. Copy your release.keystore into TMessagesProj/config (one is already provided)
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your release.keystore
-4. Go to https://console.firebase.google.com/, create android apps for your application IDs, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj_App.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there's a link for each of the variables showing where and which data to obtain.
+
+2. Copy your `release.keystore` into `TMessagesProj/config`.
+3. Fill out `RELEASE_KEY_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_STORE_PASSWORD` in `gradle.properties` to access your `release.keystore`.
+4. Go to https://console.firebase.google.com/, create Android apps for your application IDs, turn on Firebase Messaging and download `google-services.json`, which should be copied to the same folder as `TMessagesProj_App`.
+5. Open the project in Android Studio (note that it should be opened, NOT imported).
+6. Fill out values in `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java` – there's a link for each of the variables showing where and which data to obtain.
 7. You are ready to compile HtsGram.
 
 ### Localization
