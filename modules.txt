@@ -1,0 +1,112 @@
+Path: TMessagesProj/jni/tlottie
+URL: https://github.com/dkaraush/tlottie.git
+Commit: 59164037c284f877c75b9b791d2cdd098b4352a9
+
+Path: TMessagesProj/jni/third_party/libvpx
+URL: https://github.com/webmproject/libvpx.git
+Commit: 6df3ec34557879fff673706f4a1d9fbd0f3a6f0e
+
+Path: TMessagesProj/jni/third_party/dav1d
+URL: https://github.com/videolan/dav1d.git
+Commit: 6c7bee685677fd997a431302be4fea8ea4017606
+
+Path: TMessagesProj/jni/third_party/ffmpeg
+URL: https://github.com/FFmpeg/FFmpeg.git
+Commit: 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+
+Path: TMessagesProj_Modules/jlatexmath
+URL: https://github.com/dkaraush/jlatexmath-android.git
+Commit: 7f5bf74af829081093b01155dbdd85acd2ee7c90
+
+Path: TMessagesProj/jni/third_party/xiph/ogg
+URL: https://github.com/xiph/ogg.git
+Commit: be05b13e98b048f0b5a0f5fa8ce514d56db5f822
+
+Path: TMessagesProj/jni/third_party/xiph/opusfile
+URL: https://github.com/xiph/opusfile.git
+Commit: a55c164e9891a9326188b7d4d216ec9a88373739
+
+Path: TMessagesProj/jni/third_party/xiph/opus
+URL: https://github.com/xiph/opus.git
+Commit: 22244de5a79bd1d6d623c32e72bf1954b56235be
+
+Path: TMessagesProj/jni/third_party/libyuv
+URL: https://chromium.googlesource.com/libyuv/libyuv
+Commit: 1e2e3a35993609da1d89ac170b907719d555f4b3
+
+Path: TMessagesProj/jni/third_party/openh264
+URL: https://github.com/cisco/openh264.git
+Commit: 1bca62311e447fd9c39fc93de2c4b96cd5ce971c
+
+Path: TMessagesProj/jni/third_party/boringssl
+URL: https://github.com/google/boringssl.git
+Commit: 3dc4b63808921e914a3fb1fa61869abc3938781b
+
+Path: TMessagesProj/jni/td
+URL: https://github.com/tdlib/td.git
+Commit: 022d60202e446ad1287b9fb68e687c8a0760788b
+
+Path: TMessagesProj_Modules/media
+URL: https://github.com/Arseny271/media.git
+Commit: 393837e1b6f2591d0fa943c176fefeb5952955ad
+
+Path: TMessagesProj/jni/third_party/absl
+URL: https://github.com/abseil/abseil-cpp.git
+Commit: d9b93ccc244c39cb02fc9a3413dbeeed0ac95e70
+
+Path: TMessagesProj/jni/tgcalls
+URL: https://github.com/TelegramMessenger/tgcalls.git
+Commit: acbf59f0b6108af3afff0d64c7125ac25a27884a
+
+Path: TMessagesProj/jni/wallet-engine
+URL: https://github.com/dkaraush/wallet-engine.git
+Commit: 5c65e47cb8d68727c20d89382d0bc51292486b9a
+
+Path: TMessagesProj/jni/third_party/boost-regex
+URL: https://github.com/boostorg/regex.git
+Commit: 4cbcd3078e6ae10d05124379623a1bf03fcb9350
+
+Path: TMessagesProj/jni/third_party/libprisma
+URL: https://github.com/TelegramMessenger/libprisma.git
+Commit: 94640c63c20eacdf70e37e23198d9ab53c802ebd
+
+Path: TMessagesProj/jni/tinylid
+URL: https://github.com/dkaraush/tinylid.git
+Commit: 5fea3f090665ecec763589a5b1c5af43595e3e6d
+
+Path: TMessagesProj/jni/twidget/widget-sandbox
+URL: https://github.com/TelegramMessenger/widget-sandbox.git
+Commit: e4601ae1873e5421d46eb4020124241531460adf
+
+Path: TMessagesProj/jni/twidget/twidget
+URL: https://github.com/TelegramMessenger/twidget.git
+Commit: fc24c4ebaf8cbdf4ffb4efa9b5ef2fbe504c11f4
+
+Path: TMessagesProj/jni/tinyasr
+URL: https://github.com/dkaraush/tinyasr.git
+Commit: 70dc7786290e6481693242ab9f296b6e446576e1
+
+Path: TMessagesProj/jni/twidget/nova-safe
+URL: https://github.com/TelegramMessenger/nova-safe.git
+Commit: a0d05eaabffd719627c9e7304604d60af04acb32
+
+Path: TMessagesProj/jni/voip/webrtc
+URL: https://github.com/ali-fareed/webrtc.git
+Commit: f52456fd658c01de0551d23a44ebfffe0f35c128
+
+Path: TMessagesProj/jni/third_party/libsrtp
+URL: https://chromium.googlesource.com/chromium/deps/libsrtp
+Commit: cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e
+
+Path: TMessagesProj/jni/third_party/sframe
+URL: https://github.com/cisco/sframe
+Commit: 6a37f061f4eda0c6594c91ecf99b5ff498c8c124
+
+Path: TMessagesProj/jni/third_party/sqlite
+URL: https://github.com/sqlite/sqlite.git
+Commit: 57520227c95396ce39ba6ecaac8d475b78dd3964
+
+Path: TMessagesProj/jni/mtproto-engine
+URL: https://github.com/TelegramMessenger/mtproto-engine.git
+Commit: 0ba93d87ea300178ad8d2c0f6acdf636163d0000
+
