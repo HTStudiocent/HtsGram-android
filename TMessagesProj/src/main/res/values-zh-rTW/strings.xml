@@ -2776,7 +2776,7 @@
     <string name="QRCodePermissionNoCameraWithHint">**HtsGram** 需要相機存取權限，以便讓您可以掃描 QR codes。 請點擊「設定」&gt;「權限」，然後開啟**相機**。</string>
     <string name="SetProfilePhoto">設定大頭貼</string>
     <string name="AppUpdate">更新 HtsGram</string>
-    <string name="AppUpdateBeta">更新 HtsGram 測試版</string>
+    <string name="AppUpdateBeta">更新 HtsGram</string>
     <string name="AppUpdateVersionAndSize">版本 %1$s • %2$s</string>
     <string name="AppBetaUpdateVersion">版本 %1$s （%2$s）</string>
     <string name="AppUpdateDownloading">下載中... %1$d%%</string>

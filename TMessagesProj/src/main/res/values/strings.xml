@@ -2776,7 +2776,7 @@
     <string name="QRCodePermissionNoCameraWithHint">**HtsGram** needs camera access so that you can scan QR codes. Tap Settings -> Permissions, and turn **Camera** on.</string>
     <string name="SetProfilePhoto">Set Profile Photo</string>
     <string name="AppUpdate">Update HtsGram</string>
-    <string name="AppUpdateBeta">Update HtsGram Beta</string>
+    <string name="AppUpdateBeta">Update HtsGram</string>
     <string name="AppUpdateVersionAndSize">Version %1$s • %2$s</string>
     <string name="AppBetaUpdateVersion">Version %1$s (%2$s)</string>
     <string name="AppUpdateDownloading">Downloading %1$d%%...</string>

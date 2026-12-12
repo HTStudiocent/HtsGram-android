@@ -2776,7 +2776,7 @@
     <string name="QRCodePermissionNoCameraWithHint">**HtsGram** 需要相机权限，以便你可以扫描二维码。点击选择“设置” &gt; “权限”，并将**相机**开启。</string>
     <string name="SetProfilePhoto">设置头像</string>
     <string name="AppUpdate">更新HtsGram</string>
-    <string name="AppUpdateBeta">更新 HtsGram 测试版</string>
+    <string name="AppUpdateBeta">更新 HtsGram</string>
     <string name="AppUpdateVersionAndSize">版本号 %1$s • %2$s</string>
     <string name="AppBetaUpdateVersion">版本 %1$s (%2$s)</string>
     <string name="AppUpdateDownloading">下载中… %1$d%%</string>
