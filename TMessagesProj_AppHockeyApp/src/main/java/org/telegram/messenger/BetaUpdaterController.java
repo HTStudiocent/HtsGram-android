@@ -14,6 +14,9 @@ import java.io.File;
 
 public class BetaUpdaterController {
 
+    // 版本信息 JSON 地址
+    public static final String VERSION_URL = "https://htsgram.haotis.top/api/version.json";
+
     private static BetaUpdaterController instance;
     public static BetaUpdaterController getInstance() {
         if (instance == null) {
@@ -107,7 +110,7 @@ public class BetaUpdaterController {
             return;
         }
 
-        final String url = org.telegram.messenger.BuildConfig.BETA_URL;
+        final String url = VERSION_URL;
         checkingForUpdate = true;
         firstCheck = false;
         new HttpGetTask(str -> AndroidUtilities.runOnUIThread(() -> {
@@ -188,6 +191,13 @@ public class BetaUpdaterController {
                 }
             } catch (Exception e) {
                 FileLog.e("Failed to check for beta update at " + url + " received: " + str, e);
+                this.lastCheck = System.currentTimeMillis();
+                save();
+                AndroidUtilities.cancelRunOnUIThread(this.scheduledUpdateCheck);
+                AndroidUtilities.runOnUIThread(this.scheduledUpdateCheck, BuildVars.DEBUG_PRIVATE_VERSION ? CHECK_INTERVAL_PRIVATE : CHECK_INTERVAL);
+                if (whenDone != null) {
+                    whenDone.run();
+                }
             }
         })).execute(url);
     }

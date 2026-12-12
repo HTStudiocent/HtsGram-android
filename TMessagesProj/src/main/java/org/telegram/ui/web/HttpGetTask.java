@@ -18,12 +18,21 @@ public class HttpGetTask extends AsyncTask<String, Void, String> {
     private final Utilities.Callback<String> callback;
     private Exception exception;
 
+    private int connectTimeout;
+    private int readTimeout;
+
     public HttpGetTask(Utilities.Callback<String> callback) {
         this.callback = callback;
     }
 
     public HttpGetTask setHeader(String key, String value) {
         headers.put(key, value);
+        return this;
+    }
+
+    public HttpGetTask setTimeout(int connectTimeout, int readTimeout) {
+        this.connectTimeout = connectTimeout;
+        this.readTimeout = readTimeout;
         return this;
     }
 
@@ -34,6 +43,12 @@ public class HttpGetTask extends AsyncTask<String, Void, String> {
         try {
             URL url = new URL(urlString);
             HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+            if (connectTimeout > 0) {
+                urlConnection.setConnectTimeout(connectTimeout);
+            }
+            if (readTimeout > 0) {
+                urlConnection.setReadTimeout(readTimeout);
+            }
             for (Map.Entry<String, String> e : headers.entrySet()) {
                 if (e.getKey() == null || e.getValue() == null) continue;
                 urlConnection.setRequestProperty(e.getKey(), e.getValue());

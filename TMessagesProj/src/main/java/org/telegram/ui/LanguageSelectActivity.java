@@ -59,8 +59,6 @@ import org.telegram.ui.Components.TranslateAlert2;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Timer;
@@ -450,7 +448,7 @@ public class LanguageSelectActivity extends BaseFragment implements Notification
                 LocaleController.getInstance().languages;
 
         for (LocaleController.LocaleInfo info : arrayList) {
-            if (info.isLocal()) {
+            if (info.isBuiltIn()) {
                 sortedLanguages.add(info);
             }
         }

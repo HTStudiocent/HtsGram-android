@@ -42,6 +42,9 @@ public class HttpGetFileTask extends AsyncTask<String, Void, File> {
     private Exception exception;
     private long max_size = -1;
 
+    private int connectTimeout;
+    private int readTimeout;
+
     public HttpGetFileTask(
         Utilities.Callback<File> doneCallback,
         Utilities.Callback<Float> progressCallback
@@ -68,6 +71,13 @@ public class HttpGetFileTask extends AsyncTask<String, Void, File> {
         return this;
     }
 
+    @Keep
+    public HttpGetFileTask setTimeout(int connectTimeout, int readTimeout) {
+        this.connectTimeout = connectTimeout;
+        this.readTimeout = readTimeout;
+        return this;
+    }
+
     @Override
     protected File doInBackground(String... params) {
         String urlString = params[0];
@@ -79,6 +89,12 @@ public class HttpGetFileTask extends AsyncTask<String, Void, File> {
             try {
                 URL url = new URL(urlString);
                 HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+                if (connectTimeout > 0) {
+                    urlConnection.setConnectTimeout(connectTimeout);
+                }
+                if (readTimeout > 0) {
+                    urlConnection.setReadTimeout(readTimeout);
+                }
                 urlConnection.setRequestMethod("GET");
                 if (resuming) {
                     urlConnection.setRequestProperty("Range", "bytes=" + downloadedSize + "-");
