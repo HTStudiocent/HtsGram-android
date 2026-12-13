@@ -1,6 +1,15 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.telegram.build-app-plugin'
 
+// -PABI=arm64-v8a 只打该架构包；不传 -PABI 则打含全部架构的通用包。
+// 各架构包 versionCode 必须保持一致，否则 version.json 里单个 version_code 无法同时匹配所有架构。
+def htsAllAbis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+def htsTargetAbi = (project.findProperty('ABI') ?: '').toString().trim()
+if (!htsTargetAbi.isEmpty() && !htsAllAbis.contains(htsTargetAbi)) {
+    throw new GradleException("未知架构 -PABI=${htsTargetAbi}，可选：${htsAllAbis.join(', ')}，或不传该参数打通用包")
+}
+def htsBuildAbis = htsTargetAbi.isEmpty() ? htsAllAbis : [htsTargetAbi]
+
 repositories {
     mavenCentral()
     google()
@@ -122,13 +131,14 @@ android {
     productFlavors {
         bundleAfat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                // AAB 必须保留全部架构，交由 Google Play 按设备分发，不受 -PABI 影响
+                abiFilters.addAll(htsAllAbis)
             }
             buildConfigField "boolean", "BUNDLE", "true"
         }
         afat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                abiFilters.addAll(htsBuildAbis)
             }
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
@@ -176,7 +186,8 @@ android {
 
 // Version code digit by flavor and the variant filter are in TelegramBuildAppPlugin.
 telegramApp {
-    apkName = "app.apk"
+    // 按架构命名，避免多个架构包输出成同名文件互相覆盖
+    apkName = htsTargetAbi.isEmpty() ? "HtsGram-universal.apk" : "HtsGram-${htsTargetAbi}.apk"
 }
 
 apply plugin: 'com.google.gms.google-services'

@@ -811,6 +811,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        items.add(SettingCell.Factory.of(30, 0xFFFFD700, 0xFFFF8C00, R.drawable.settings_donate_htg, getString(R.string.HtsGramDonate), getString(R.string.HtsGramDonateInfo)));
+        items.add(UItem.asShadow(null));
+
         if (!getMessagesController().premiumFeaturesBlocked()) {
             items.add(SettingCell.Factory.of(11, 0xFFB659FF, 0xFF617CFF, R.drawable.settings_premium, getString(R.string.TelegramPremium)));
         }
@@ -907,6 +910,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             return;
         }
         switch (item.id) {
+            case 30:
+                Browser.openUrl(getContext(), "https://t.me/HtsGramBot");
+                break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
                 break;

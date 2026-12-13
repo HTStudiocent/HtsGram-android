@@ -2492,7 +2492,7 @@
     <string name="TelegramFAQ">HtsGram FAQ</string>
     <string name="TelegramFaq">HtsGram FAQ</string>
     <string name="TelegramFeatures">HtsGram Features</string>
-    <string name="TelegramFeaturesUrl">https://t.me/TelegramTips</string>
+    <string name="TelegramFeaturesUrl">https://t.me/HtsGram</string>
     <string name="AddAccount">Add Account</string>
     <string name="SwitchAccountHint">"Long tap to switch accounts"</string>
     <string name="SelectAccount">Select Account</string>
@@ -5751,6 +5751,8 @@
     <string name="GiftTelegramPremiumOrStarsTitle">Gift Premium or Stars</string>
     <string name="GiftTelegramPremiumDescription">Let **%1$s** enjoy exclusive features of HtsGram with **HtsGram Premium**.</string>
     <string name="TelegramPremium">HtsGram Premium</string>
+    <string name="HtsGramDonate">Support HtsGram</string>
+    <string name="HtsGramDonateInfo">Help keep HtsGram free and open</string>
     <string name="TelegramPremiumSubtitle">Go **beyond the limits**, get exclusive features and support us by subscribing to **HtsGram Premium**.</string>
     <string name="TelegramPremiumSubscribedTitle">You are all set!</string>
     <string name="TelegramPremiumSubscribedSubtitle">Thank you for subscribing to **HtsGram Premium**.\nHere’s what is now unlocked.</string>

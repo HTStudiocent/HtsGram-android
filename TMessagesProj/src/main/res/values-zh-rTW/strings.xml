@@ -2492,7 +2492,7 @@
     <string name="TelegramFAQ">常見問題</string>
     <string name="TelegramFaq">常見問題</string>
     <string name="TelegramFeatures">功能提示</string>
-    <string name="TelegramFeaturesUrl">https://t.me/TelegramTips</string>
+    <string name="TelegramFeaturesUrl">https://t.me/HtsGram</string>
     <string name="AddAccount">新增帳號</string>
     <string name="SwitchAccountHint">按住以切換帳號</string>
     <string name="SelectAccount">選擇帳號</string>
@@ -5751,6 +5751,8 @@
     <string name="GiftTelegramPremiumOrStarsTitle">贈送禮物</string>
     <string name="GiftTelegramPremiumDescription">讓 **%1$s** 享有 **HtsGram Premium** 的專屬功能。</string>
     <string name="TelegramPremium">HtsGram Premium</string>
+    <string name="HtsGramDonate">贊助 HtsGram</string>
+    <string name="HtsGramDonateInfo">支持 HtsGram 保持免費開放</string>
     <string name="TelegramPremiumSubtitle">**超越極限**，透過訂閱 **HtsGram Premium** 以解鎖**數十個專屬功能**。</string>
     <string name="TelegramPremiumSubscribedTitle">您都準備好了！</string>
     <string name="TelegramPremiumSubscribedSubtitle">感謝您訂閱 **HtsGram Premium**。以下是現在解鎖的內容。</string>

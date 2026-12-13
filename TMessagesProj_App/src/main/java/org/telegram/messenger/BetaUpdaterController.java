@@ -3,6 +3,7 @@ package org.telegram.messenger;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.text.TextUtils;
 
 import org.json.JSONObject;
@@ -142,7 +143,7 @@ public class BetaUpdaterController {
                 final JSONObject json = new JSONObject(str);
                 final String newVersion = json.getString("version");
                 final int newVersionCode = json.getInt("version_code");
-                final String fileUrl = json.getString("file_url");
+                final String fileUrl = resolveFileUrl(json);
                 final String changelog = json.optString("changelog", null);
 
                 final int oldVersionCode = this.versionCode;
@@ -162,12 +163,16 @@ public class BetaUpdaterController {
                     path = null;
                     version = newVersion;
                     versionCode = newVersionCode;
-                    this.fileUrl = fileUrl;
+                    if (fileUrl != null) {
+                        this.fileUrl = fileUrl;
+                    }
                     this.changelog = changelog;
                 } else if (
                     version != null && versionCode != 0 && SharedConfig.versionBiggerOrEqual(version, newVersion) && versionCode == newVersionCode
                 ) { // received the same version
-                    this.fileUrl = fileUrl;
+                    if (fileUrl != null) {
+                        this.fileUrl = fileUrl;
+                    }
                     this.changelog = changelog;
                 } else { // received lower version: remove update
                     if (!TextUtils.isEmpty(path)) {
@@ -183,7 +188,9 @@ public class BetaUpdaterController {
                         // remote version is still newer than current installed, even though local downloaded was higher
                         version = newVersion;
                         versionCode = newVersionCode;
-                        this.fileUrl = fileUrl;
+                        if (fileUrl != null) {
+                            this.fileUrl = fileUrl;
+                        }
                         this.changelog = changelog;
                     } else {
                         // remove version is the same or less than current installed
@@ -374,6 +381,88 @@ public class BetaUpdaterController {
             FileLog.e(e);
             return 0;
         }
+    }
+
+    // 可识别的4个架构 + universal fallback
+    private static final String[] SUPPORTED_ARCHS = {
+            "arm64-v8a", "armeabi-v7a", "x86_64", "x86"
+    };
+    private static final String ARCH_FALLBACK = "universal";
+
+    // 获取设备当前最优架构
+    private String getCurrentArch() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Build.SUPPORTED_ABIS != null) {
+                for (String abi : Build.SUPPORTED_ABIS) {
+                    for (String supported : SUPPORTED_ARCHS) {
+                        if (supported.equalsIgnoreCase(abi)) {
+                            return supported;
+                        }
+                    }
+                }
+            }
+            // fallback: Build.CPU_ABI
+            String abi = Build.CPU_ABI;
+            for (String supported : SUPPORTED_ARCHS) {
+                if (supported.equalsIgnoreCase(abi)) {
+                    return supported;
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        return null;
+    }
+
+    // 解析下载 URL：优先按架构匹配 files 对象，找不到用 universal，再找不到 fallback 旧格式 file_url
+    // 返回 null 表示没有任何可用 URL（不要与空字符串混用，空字符串是非法 URL，null 是"没有"）
+    private String resolveFileUrl(JSONObject json) {
+        // 新格式：files 对象
+        if (json.has("files")) {
+            try {
+                JSONObject files = json.getJSONObject("files");
+                String arch = getCurrentArch();
+                // 1. 尝试匹配设备架构
+                if (arch != null && files.has(arch)) {
+                    String url = files.optString(arch, null);
+                    if (!TextUtils.isEmpty(url)) {
+                        return url;
+                    }
+                }
+                // 2. fallback universal
+                if (files.has(ARCH_FALLBACK)) {
+                    String url = files.optString(ARCH_FALLBACK, null);
+                    if (!TextUtils.isEmpty(url)) {
+                        return url;
+                    }
+                }
+                // 3. 最后兜底：遍历 SUPPORTED_ARCHS 找任何可用的
+                for (String supported : SUPPORTED_ARCHS) {
+                    if (files.has(supported)) {
+                        String url = files.optString(supported, null);
+                        if (!TextUtils.isEmpty(url)) {
+                            return url;
+                        }
+                    }
+                }
+                FileLog.e("version.json files object has no usable url for arch=" + arch);
+            } catch (Exception e) {
+                FileLog.e("Failed to parse files object", e);
+            }
+        }
+        // 旧格式兼容：单一 file_url
+        try {
+            if (json.has("file_url")) {
+                String url = json.optString("file_url", null);
+                if (!TextUtils.isEmpty(url)) {
+                    return url;
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        FileLog.e("version.json contains no usable download url (neither files nor file_url)");
+        return null;
     }
 
 }
