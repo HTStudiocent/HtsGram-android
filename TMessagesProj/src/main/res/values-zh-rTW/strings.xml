@@ -5751,12 +5751,6 @@
     <string name="GiftTelegramPremiumOrStarsTitle">贈送禮物</string>
     <string name="GiftTelegramPremiumDescription">讓 **%1$s** 享有 **HtsGram Premium** 的專屬功能。</string>
     <string name="TelegramPremium">HtsGram Premium</string>
-    <string name="HtsGramUIAnimations">HtsGram 動效</string>
-    <string name="HtsGramUIAnimationsInfo">HtsGram優化改進的新動效設定中心</string>
-    <string name="HtsGramAnimBottomNav">底部導覽列</string>
-    <string name="HtsGramAnimCapsule">膠囊切換動效</string>
-    <string name="HtsGramAnimCapsuleDefault">彈性（預設）</string>
-    <string name="HtsGramAnimCapsuleSlide">滑動</string>
     <string name="HtsGramFeatures">HtsGram 功能介紹</string>
     <string name="HtsGramFeaturesInfo">了解軟體特有功能與所需版本</string>
     <string name="UnreadJumpWrapped">已回到頂部重新開始</string>

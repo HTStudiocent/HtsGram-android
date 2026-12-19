@@ -14,3 +14,8 @@ TMessagesProj_AppHockeyApp/afat/
 TMessagesProj_AppStandalone/afat/
 TMessagesProj_AppHuawei/afat/
 TMessagesProj/jni/ffmpeg/build_android
+
+# 多架构打包产物（build_all_abis.ps1 的输出目录），不要入库
+apk_out/
+*.apk
+*.aab

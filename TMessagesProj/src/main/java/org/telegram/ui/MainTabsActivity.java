@@ -15,8 +15,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.ShapeDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -25,7 +23,6 @@ import android.text.TextPaint;
 import android.text.style.ReplacementSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -389,41 +386,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
-        // 长按「聊天」500ms：聊天主页面（Chats 标签选中 + 会话列表在顶层）显示可取消的提示，
-        // 2 秒内点「取消」不清除，否则全部标为已读；其他页面照旧只打开文件夹选择器
-        final Handler chatsLongPressHandler = new Handler(Looper.getMainLooper());
-        final boolean[] chatsLongPressFired = {false};
-        final Runnable chatsLongPressRunnable = () -> {
-            chatsLongPressFired[0] = true;
-            tabs[INDEX_CHATS].performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        // 长按「聊天」：有未读时全部标为已读（可撤销），没有未读时照旧打开文件夹选择器
+        tabs[INDEX_CHATS].setOnLongClickListener(v -> {
             final DialogsActivity chats = dialogsActivity;
-            // 聊天主页面 = 当前停在 Chats 页，且 MainTabsActivity 自身是顶层（没有压入会话等页面）
-            final boolean onChatsMainPage = chats != null
-                    && viewPager.getCurrentPosition() == indexToPosition(INDEX_CHATS)
-                    && isLastFragment();
-            if (onChatsMainPage && chats.markAllChatsAsRead()) {
-                return;
+            if (chats != null && chats.markAllChatsAsRead()) {
+                return true;
             }
-            openFoldersSelector(tabs[INDEX_CHATS]);
-        };
-        tabs[INDEX_CHATS].setOnTouchListener((v, event) -> {
-            switch (event.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN: {
-                    chatsLongPressFired[0] = false;
-                    chatsLongPressHandler.postDelayed(chatsLongPressRunnable, 500);
-                    break;
-                }
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL: {
-                    chatsLongPressHandler.removeCallbacks(chatsLongPressRunnable);
-                    // 长按动作已触发，吞掉抬手对应的点击，避免顺带切换标签
-                    if (event.getActionMasked() == MotionEvent.ACTION_UP && chatsLongPressFired[0]) {
-                        chatsLongPressFired[0] = false;
-                        return true;
-                    }
-                }
-            }
-            return false;
+            return openFoldersSelector(v);
         });
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
@@ -1016,9 +985,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             GlassTabView tab = tabs[a];
             tab.setSelected(indexToPosition(a) == position, animated);
         }
-        if (tabsView != null) {
-            tabsView.onTabSwitchedAnimated(animated);
-        }
     }
 
     public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
@@ -1028,50 +994,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             tabs[index].setGestureSelectedOverride(visibility, allow);
         }
         tabsView.invalidate();
-        if (tabs != null) {
-            tabsView.onGesturePillUpdate(pillCenterForPosition(animatedPosition), allow);
-        }
-    }
-
-    /** 分页位置（可带小数）→ 导航栏内胶囊中心 x（tabsView 坐标系），在相邻 Tab 间线性插值 */
-    private float pillCenterForPosition(float position) {
-        int left = -1, right = -1;
-        float bestL = Float.NEGATIVE_INFINITY, bestR = Float.POSITIVE_INFINITY;
-        for (int i = 0; i < tabs.length; i++) {
-            if (tabs[i] == null) {
-                continue;
-            }
-            final int p = indexToPosition(i);
-            if (p <= position && p > bestL) {
-                left = i;
-                bestL = p;
-            }
-            if (p >= position && p < bestR) {
-                right = i;
-                bestR = p;
-            }
-        }
-        if (left == -1 && right == -1) {
-            return -1;
-        }
-        if (left == -1) {
-            left = right;
-            bestL = bestR;
-        }
-        if (right == -1) {
-            right = left;
-            bestR = bestL;
-        }
-        final View lv = tabs[left], rv = tabs[right];
-        if (lv == null || rv == null) {
-            return -1;
-        }
-        final float lcx = lv.getX() + lv.getWidth() / 2f;
-        final float rcx = rv.getX() + rv.getWidth() / 2f;
-        float t = bestL == bestR ? 0 : (position - bestL) / (bestR - bestL);
-        if (t < 0) t = 0;
-        if (t > 1) t = 1;
-        return lerp(lcx, rcx, t);
     }
 
 
