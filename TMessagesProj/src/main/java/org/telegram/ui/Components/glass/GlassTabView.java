@@ -140,6 +140,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         invalidate();
     }
 
+    public boolean isGestureSelectedOverride() {
+        return hasGestureSelectedOverride;
+    }
+
     public void setSkipDrawSelector(boolean skipDrawSelector) {
         if (this.skipDrawSelector != skipDrawSelector) {
             this.skipDrawSelector = skipDrawSelector;

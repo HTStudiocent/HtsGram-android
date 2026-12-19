@@ -22,6 +22,7 @@ import androidx.dynamicanimation.animation.SpringForce;
 import android.util.Log;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
@@ -412,6 +413,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             if (selected != null) {
                 animatedLongSelectedViewCenterX = selected.getX() + selected.getWidth() / 2f;
                 animatedLongSelectedViewOffsetX = animatedLongSelectedViewCenterX - x;
+                lastCapsuleCenterX = animatedLongSelectedViewCenterX;
                 selectedTabPositionOffsetX.animateToFinalPosition(0);
                 if (selected != found && found != null) {
                     found.performClick();
@@ -432,6 +434,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             if (end) {
                 final float vw = found.getWidth();
                 final float cx = found.getX() + vw / 2f;
+                lastCapsuleCenterX = cx;
                 if (lastLongSelectedViewWidth != vw || lastLongSelectedViewCenterX != cx) {
                     selectedTabPositionX.animateToFinalPosition(cx);
                 }
@@ -730,5 +733,93 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     private static float getCenterX(View v) {
         return v.getX() + v.getWidth() * 0.5f;
+    }
+
+    /* ---- HtsGram 胶囊切换动效 ---- */
+
+    public static final String CAPSULE_ANIM_PREF = "hts_capsule_anim";
+    public static final int CAPSULE_ANIM_SPRING = 0;
+    public static final int CAPSULE_ANIM_SLIDE = 1;
+
+    public static int getCapsuleAnimMode() {
+        return MessagesController.getGlobalMainSettings().getInt(CAPSULE_ANIM_PREF, CAPSULE_ANIM_SPRING);
+    }
+
+    private float lastCapsuleCenterX = -1;
+    private boolean gestureSlidePillActive;
+
+    private final Runnable restoreCapsuleScale = () -> animatorIsScaled.setValue(false, true);
+
+    /**
+     * 点击切换 Tab 时调用："滑动"模式下胶囊用与手动拖拽胶囊完全相同的弹簧滑到目标 Tab
+     * （同样的回弹晃动力度），并伴随与长按拖拽一致的整条导航栏缩放脉冲；
+     * 默认模式直接返回，保持原有的逐 Tab 淡入动效。
+     */
+    public void onTabSwitchedAnimated(boolean animated) {
+        if (getCapsuleAnimMode() != CAPSULE_ANIM_SLIDE || gestureSlidePillActive) {
+            return;
+        }
+        final View selected = findSelectedTab();
+        if (selected == null) {
+            return;
+        }
+        final float cx = getCenterX(selected);
+        if (!animated || lastCapsuleCenterX < 0 ||
+            (selected instanceof GlassTabView && ((GlassTabView) selected).isGestureSelectedOverride())) {
+            lastCapsuleCenterX = cx;
+            return;
+        }
+        if (Math.abs(cx - lastCapsuleCenterX) <= dp(1)) {
+            lastCapsuleCenterX = cx;
+            return;
+        }
+        lastCapsuleCenterX = cx;
+
+        AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+        AndroidUtilities.cancelRunOnUIThread(restoreCapsuleScale);
+        selectedTabPositionX.cancel();
+        animatedLongSelectedViewOffsetX = 0;
+        setSkipDrawSelector(true);
+        // 与手动拖拽胶囊释放时完全相同的弹簧：同刚度、同回弹晃动
+        selectedTabPositionX.animateToFinalPosition(cx);
+        // 与长按拖拽时一致的导航栏缩放脉冲（animatorIsScaled 力度）
+        animatorIsScaled.setValue(true, true);
+        AndroidUtilities.runOnUIThread(restoreCapsuleScale, 300);
+        AndroidUtilities.runOnUIThread(restoreDrawSelector, 450);
+    }
+
+    /**
+     * 横滑页面跟手时调用："滑动"模式下改为单个胶囊跟手（宽度按位置插值），
+     * 而不是相邻两个 Tab 的胶囊淡入淡出混合。
+     */
+    public void onGesturePillUpdate(float centerX, boolean active) {
+        if (getCapsuleAnimMode() != CAPSULE_ANIM_SLIDE) {
+            return;
+        }
+        if (active && centerX >= 0) {
+            if (!gestureSlidePillActive) {
+                gestureSlidePillActive = true;
+                AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+                setSkipDrawSelector(true);
+            }
+            selectedTabPositionX.cancel();
+            animatedLongSelectedViewOffsetX = 0;
+            animatedLongSelectedViewCenterX = centerX;
+            lastCapsuleCenterX = centerX;
+            invalidate();
+        } else if (gestureSlidePillActive) {
+            gestureSlidePillActive = false;
+            AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+            // 横滑结束：胶囊用与手动拖拽释放完全相同的弹簧回到选中 Tab 中心
+            final View selected = findSelectedTab();
+            if (selected != null) {
+                final float cx = getCenterX(selected);
+                if (lastCapsuleCenterX < 0 || Math.abs(cx - lastCapsuleCenterX) > dp(1)) {
+                    lastCapsuleCenterX = cx;
+                    selectedTabPositionX.animateToFinalPosition(cx);
+                }
+            }
+            AndroidUtilities.runOnUIThread(restoreDrawSelector, 450);
+        }
     }
 }

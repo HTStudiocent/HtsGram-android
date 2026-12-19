@@ -811,6 +811,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
+        items.add(SettingCell.Factory.of(32, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.hts_uianimations, getString(R.string.HtsGramUIAnimations), getString(R.string.HtsGramUIAnimationsInfo)));
         items.add(SettingCell.Factory.of(31, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.hts_question, getString(R.string.HtsGramFeatures), getString(R.string.HtsGramFeaturesInfo)));
         items.add(SettingCell.Factory.of(30, 0xFFFFD700, 0xFFFF8C00, R.drawable.settings_donate_htg, getString(R.string.HtsGramDonate), getString(R.string.HtsGramDonateInfo)));
         items.add(UItem.asShadow(null));
@@ -913,6 +914,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case 31:
                 Browser.openUrl(getContext(), "https://htsgram.haotis.top/android-features");
+                break;
+            case 32:
+                presentSettingFragment(new UIAnimationsSettingsActivity());
                 break;
             case 30:
                 Browser.openUrl(getContext(), "https://t.me/HtsGramBot");

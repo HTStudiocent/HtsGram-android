@@ -9988,8 +9988,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     /**
-     * 长按「聊天」标签：把所有未读会话标为已读。
-     * @return 是否执行了清空；没有未读时返回 false，交给调用方继续原有长按行为
+     * 长按「聊天」标签：显示待定提示，2 秒内点「取消」则放弃，否则把所有未读会话标为已读。
+     * @return 是否进入了待定确认流程；没有未读时返回 false，交给调用方继续原有长按行为
      */
     public boolean markAllChatsAsRead() {
         final ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
@@ -10003,17 +10003,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         }
-        if (unread.isEmpty()) {
+        if (unread.isEmpty() || !BulletinFactory.canShowBulletin(this)) {
             return false;
         }
-        markDialogsAsRead(unread);
-        if (BulletinFactory.canShowBulletin(this)) {
-            BulletinFactory.of(this)
-                .createSimpleBulletin(
-                    LocaleController.getString(R.string.MarkAllChatsRead),
-                    LocaleController.getString(R.string.MarkAllChatsReadInfo))
-                .show();
-        }
+        final Bulletin.TwoLineLottieLayout layout = new Bulletin.TwoLineLottieLayout(getContext(), getResourceProvider());
+        layout.hideImage();
+        layout.titleTextView.setText(LocaleController.getString(R.string.MarkAllChatsRead));
+        layout.subtitleTextView.setText(LocaleController.getString(R.string.MarkAllChatsReadInfo));
+        layout.setButton(new Bulletin.UndoButton(getContext(), true, getResourceProvider())
+                .setText(LocaleController.getString(R.string.Cancel))
+                .setUndoAction(null)
+                .setDelayedAction(() -> markDialogsAsRead(unread)));
+        BulletinFactory.of(this).create(layout, 2000).show();
         return true;
     }
 
