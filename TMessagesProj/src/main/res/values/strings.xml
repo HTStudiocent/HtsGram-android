@@ -5751,6 +5751,12 @@
     <string name="GiftTelegramPremiumOrStarsTitle">Gift Premium or Stars</string>
     <string name="GiftTelegramPremiumDescription">Let **%1$s** enjoy exclusive features of HtsGram with **HtsGram Premium**.</string>
     <string name="TelegramPremium">HtsGram Premium</string>
+    <string name="HtsGramUIAnimations">"HtsGram's UI Animations"</string>
+    <string name="HtsGramUIAnimationsInfo">Optimized UI animation settings center</string>
+    <string name="HtsGramAnimBottomNav">Bottom Navigation</string>
+    <string name="HtsGramAnimCapsule">Capsule Switch Animation</string>
+    <string name="HtsGramAnimCapsuleDefault">Bounce (Default)</string>
+    <string name="HtsGramAnimCapsuleSlide">Slide</string>
     <string name="HtsGramFeatures">HtsGram features</string>
     <string name="HtsGramFeaturesInfo">Explore HtsGram-specific features</string>
     <string name="UnreadJumpWrapped">Back to the top</string>
