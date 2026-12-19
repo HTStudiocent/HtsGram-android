@@ -53,6 +53,7 @@ import android.graphics.drawable.ShapeDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -538,6 +539,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     float panTranslationY;
 
     private View blurredView;
+
+    /** 双击「聊天」标签跳到未读会话：上一次跳到的位置、跳转时间与第二次波纹 */
+    private int lastUnreadJumpPosition = -1;
+    private long lastUnreadJumpTime;
+    private Runnable unreadJumpSecondFlash;
+    private Bulletin unreadJumpWrapBulletin;
 
     private ItemOptions filterOptions;
 
@@ -9904,6 +9911,129 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             viewPages[0].layoutManager.scrollToPositionWithOffset(position, offset);
             resetScroll();
         }
+    }
+
+    /**
+     * 双击底部「聊天」标签：滑到从上往下的下一个未读会话，到达后该会话水波纹闪两下。
+     * 1 秒冷却内重复双击只让当前会话再闪一次；没有未读会话时回到列表顶部。
+     */
+    public void jumpToNextUnreadChat() {
+        if (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE) {
+            return;
+        }
+        if (viewPages == null || viewPages.length == 0) {
+            return;
+        }
+        if (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
+            return;
+        }
+        if (actionBar != null && actionBar.isActionModeShowed()) {
+            return;
+        }
+        final ViewPage page = viewPages[0];
+        if (page.dialogsAdapter == null || page.layoutManager == null || page.scrollHelper == null) {
+            return;
+        }
+        final long now = SystemClock.elapsedRealtime();
+        if (now - lastUnreadJumpTime < 1000 && lastUnreadJumpPosition >= 0) {
+            // 冷却中：不移动，只让刚才那条再闪
+            flashUnreadChat(page, lastUnreadJumpPosition);
+            return;
+        }
+        final int target = page.dialogsAdapter.findNextUnreadPosition(lastUnreadJumpPosition);
+        if (target < 0) {
+            lastUnreadJumpPosition = -1;
+            lastUnreadJumpTime = now;
+            scrollToTop(true, true);
+            return;
+        }
+        // 跳回更靠上的位置，说明已经从底部回绕到顶部，给一次底部提示
+        final boolean wrapped = lastUnreadJumpPosition >= 0 && target <= lastUnreadJumpPosition;
+        lastUnreadJumpPosition = target;
+        lastUnreadJumpTime = now;
+        final int firstVisible = page.layoutManager.findFirstVisibleItemPosition();
+        page.scrollHelper.setScrollDirection(target > firstVisible
+            ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN
+            : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP);
+        page.scrollHelper.scrollToPosition(target, 0, false, true);
+        flashUnreadChat(page, target);
+        if (wrapped) {
+            showUnreadJumpWrapBulletin();
+        }
+    }
+
+    /**
+     * 绕完一圈后的底部提示：点一下只重置游标与冷却，不移动列表，下次双击重新从上往下找。
+     */
+    private void showUnreadJumpWrapBulletin() {
+        if (!BulletinFactory.canShowBulletin(this)) {
+            return;
+        }
+        if (unreadJumpWrapBulletin != null) {
+            unreadJumpWrapBulletin.hide();
+            unreadJumpWrapBulletin = null;
+        }
+        final Bulletin bulletin = BulletinFactory.of(this)
+            .createSimpleBulletin(
+                LocaleController.getString(R.string.UnreadJumpWrapped),
+                LocaleController.getString(R.string.UnreadJumpWrappedInfo))
+            .setDuration(Bulletin.DURATION_LONG);
+        bulletin.setOnClickListener(v -> {
+            lastUnreadJumpPosition = -1;
+            lastUnreadJumpTime = 0;
+            bulletin.hide();
+        });
+        bulletin.show();
+        unreadJumpWrapBulletin = bulletin;
+    }
+
+    /**
+     * 长按「聊天」标签：把所有未读会话标为已读。
+     * @return 是否执行了清空；没有未读时返回 false，交给调用方继续原有长按行为
+     */
+    public boolean markAllChatsAsRead() {
+        final ArrayList<TLRPC.Dialog> unread = new ArrayList<>();
+        final ArrayList<TLRPC.Dialog> all = getMessagesController().getAllDialogs();
+        if (all != null) {
+            for (int i = 0; i < all.size(); i++) {
+                final TLRPC.Dialog dialog = all.get(i);
+                if (dialog != null && !(dialog instanceof TLRPC.TL_dialogFolder)
+                        && (dialog.unread_count > 0 || dialog.unread_mark)) {
+                    unread.add(dialog);
+                }
+            }
+        }
+        if (unread.isEmpty()) {
+            return false;
+        }
+        markDialogsAsRead(unread);
+        if (BulletinFactory.canShowBulletin(this)) {
+            BulletinFactory.of(this)
+                .createSimpleBulletin(
+                    LocaleController.getString(R.string.MarkAllChatsRead),
+                    LocaleController.getString(R.string.MarkAllChatsReadInfo))
+                .show();
+        }
+        return true;
+    }
+
+    /** 让列表里的一行走两次点击水波纹；滚动中目标行还没布局时 highlightRow 会等它出现再闪 */
+    private void flashUnreadChat(ViewPage page, int position) {
+        if (unreadJumpSecondFlash != null) {
+            AndroidUtilities.cancelRunOnUIThread(unreadJumpSecondFlash);
+            unreadJumpSecondFlash = null;
+        }
+        if (page.dialogsAdapter == null || position < 0 || position >= page.dialogsAdapter.getItemCount()) {
+            return;
+        }
+        page.listView.highlightRow(() -> position, 300);
+        unreadJumpSecondFlash = () -> {
+            unreadJumpSecondFlash = null;
+            if (page.dialogsAdapter != null && position < page.dialogsAdapter.getItemCount()) {
+                page.listView.highlightRow(() -> position, 300);
+            }
+        };
+        AndroidUtilities.runOnUIThread(unreadJumpSecondFlash, 320);
     }
 
     private void updateCounters(boolean hide) {
