@@ -637,9 +637,6 @@ public class LocaleController {
 
         for (int a = 0; a < remoteLanguages.size(); a++) {
             LocaleInfo locale = remoteLanguages.get(a);
-            if (isForcedBuiltInLanguage(locale)) {
-                continue;
-            }
             LocaleInfo existingLocale = getLanguageFromDict(locale.getKey());
             if (existingLocale != null) {
                 existingLocale.pathToFile = locale.pathToFile;
@@ -1111,18 +1108,6 @@ public class LocaleController {
         return true;
     }
 
-    /**
-     * 英语与中文始终使用内置资源：忽略同名语言包与所有中文变体语言包，
-     * 避免内置的 HtsGram 文案被官方翻译覆盖。覆盖 en、zh、zh_cn、zh_tw、zh_hans、zh_hant 等。
-     */
-    private static boolean isForcedBuiltInLanguage(LocaleInfo info) {
-        if (info == null || info.shortName == null) {
-            return false;
-        }
-        final String code = info.shortName.replace('-', '_').toLowerCase();
-        return code.equals("en") || code.equals("zh") || code.startsWith("zh_");
-    }
-
     private void loadOtherLanguages() {
         SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("langconfig", Activity.MODE_PRIVATE);
         String locales = preferences.getString("locales", null);
@@ -1141,7 +1126,7 @@ public class LocaleController {
             for (String locale : localesArr) {
                 LocaleInfo localeInfo = LocaleInfo.createWithString(locale);
                 localeInfo.shortName = localeInfo.shortName.replace("-", "_");
-                if (isForcedBuiltInLanguage(localeInfo) || remoteLanguagesDict.containsKey(localeInfo.getKey())) {
+                if (remoteLanguagesDict.containsKey(localeInfo.getKey())) {
                     continue;
                 }
                 remoteLanguages.add(localeInfo);
@@ -1277,9 +1262,8 @@ public class LocaleController {
         if (!init) {
             ConnectionsManager.setLangCode(localeInfo.getLangCode());
         }
-        final boolean forcedBuiltIn = isForcedBuiltInLanguage(localeInfo);
         LocaleInfo existingInfo = getLanguageFromDict(localeInfo.getKey());
-        if (existingInfo == null && !forcedBuiltIn) {
+        if (existingInfo == null) {
             if (localeInfo.isRemote()) {
                 remoteLanguages.add(localeInfo);
                 remoteLanguagesDict.put(localeInfo.getKey(), localeInfo);
@@ -1293,7 +1277,7 @@ public class LocaleController {
             }
         }
         boolean isLoadingRemote = false;
-        if (!forcedBuiltIn && (localeInfo.isRemote() || localeInfo.isUnofficial()) && (force || !pathToFile.exists() || hasBase && !pathToBaseFile.exists())) {
+        if ((localeInfo.isRemote() || localeInfo.isUnofficial()) && (force || !pathToFile.exists() || hasBase && !pathToBaseFile.exists())) {
             if (BuildVars.LOGS_ENABLED) {
                 FileLog.d("reload locale because one of file doesn't exist " + pathToFile + " " + pathToBaseFile);
             }
@@ -3358,10 +3342,6 @@ public class LocaleController {
                         localeInfo.isRtl = language.rtl;
                         localeInfo.pathToFile = "remote";
                         localeInfo.serverIndex = a;
-
-                        if (isForcedBuiltInLanguage(localeInfo)) {
-                            continue;
-                        }
 
                         LocaleInfo existing = getLanguageFromDict(localeInfo.getKey());
                         if (existing == null) {

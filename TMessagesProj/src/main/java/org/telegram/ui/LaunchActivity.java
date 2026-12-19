@@ -8337,20 +8337,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             } else {
                 alias = null;
             }
-            // 简体/繁体中文：系统语言为 zh-Hans / zh-Hant 时映射到内置的 zh_cn / zh_tw
-            final String zhAlias;
-            if ("zh".equals(arg)) {
-                final String systemLangLower = systemLang.toLowerCase();
-                zhAlias = systemLangLower.contains("hant") ? "zh_tw" : "zh_cn";
-            } else {
-                zhAlias = null;
-            }
             for (int a = 0; a < LocaleController.getInstance().languages.size(); a++) {
                 LocaleController.LocaleInfo info = LocaleController.getInstance().languages.get(a);
                 if (info.shortName.equals("en")) {
                     infos[0] = info;
                 }
-                if (info.shortName.replace("_", "-").equals(systemLang) || info.shortName.equals(arg) || info.shortName.equals(alias) || info.shortName.equals(zhAlias)) {
+                if (info.shortName.replace("_", "-").equals(systemLang) || info.shortName.equals(arg) || info.shortName.equals(alias)) {
                     infos[1] = info;
                 }
                 if (infos[0] != null && infos[1] != null) {

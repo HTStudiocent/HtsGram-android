@@ -245,26 +245,6 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
         return -1;
     }
 
-    /**
-     * 从 {@code afterPosition} 之后开始按从上往下的顺序找第一个未读会话，到末尾后回绕。
-     * 列表里没有未读会话时返回 -1。
-     */
-    public int findNextUnreadPosition(int afterPosition) {
-        final int size = itemInternals.size();
-        if (size == 0) {
-            return -1;
-        }
-        final int start = Math.max(0, afterPosition + 1);
-        for (int n = 0; n < size; n++) {
-            final int position = (start + n) % size;
-            final TLRPC.Dialog dialog = itemInternals.get(position).dialog;
-            if (dialog != null && (dialog.unread_count > 0 || dialog.unread_mark)) {
-                return position;
-            }
-        }
-        return -1;
-    }
-
     public int fixScrollGap(RecyclerListView animationSupportListView, int p, int offset, boolean hasHiddenArchive, boolean hasStories, boolean hasTabs, boolean oppened) {
 //        int itemsToEnd = getItemCount() - p;
         int cellHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70);

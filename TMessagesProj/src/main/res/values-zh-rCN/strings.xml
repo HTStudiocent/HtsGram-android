@@ -5751,12 +5751,6 @@
     <string name="GiftTelegramPremiumOrStarsTitle">赠送礼物</string>
     <string name="GiftTelegramPremiumDescription">将 **HtsGram 高级版** 的专属功能赠予 **%1$s**。</string>
     <string name="TelegramPremium">HtsGram 高级版</string>
-    <string name="HtsGramFeatures">HtsGram 功能介绍</string>
-    <string name="HtsGramFeaturesInfo">了解软件特有功能与所需版本</string>
-    <string name="UnreadJumpWrapped">已回到顶部重新开始</string>
-    <string name="UnreadJumpWrappedInfo">点击可重置，下次从第一条未读开始</string>
-    <string name="MarkAllChatsRead">已全部标为已读</string>
-    <string name="MarkAllChatsReadInfo">所有会话的未读已清除</string>
     <string name="HtsGramDonate">赞助 HtsGram</string>
     <string name="HtsGramDonateInfo">支持 HtsGram 保持免费开放</string>
     <string name="TelegramPremiumSubtitle">订阅 **HtsGram Premium** 后，您能 **超越限制** 并 **解锁数十项专属** 功能。</string>

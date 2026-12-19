@@ -12,7 +12,6 @@
 #include <linux/stat.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
-#include <sys/sysmacros.h>
 #include <unistd.h>
 #include <cerrno>
 
@@ -103,7 +102,6 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_org_telegram_utils_twidget_WidgetCl
         jstring path, jint kind, jint flags, jint mask, jintArray error) {
     const char *chars = env->GetStringUTFChars(path, nullptr);
     if (!chars) return nullptr;
-    (void) mask;  // 现在由 fstatat 取状态后填充，statx 的 mask 不再直接传给内核
     // Only the flag that says not to follow the last link; the gate has resolved the path.
     int at = flags & AT_SYMLINK_NOFOLLOW;
     union {
@@ -113,29 +111,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_org_telegram_utils_twidget_WidgetCl
     long result;
     size_t size;
     if (kind == 1) {
-        // statx 在部分系统/机型上被应用层的 seccomp 直接拦截，调用线程收到 SIGSYS 后进程被杀。
-        // 这里改成 fstatat 取状态，再按 statx 的内存布局填充，调用方拿到的仍是 struct statx。
-        result = fstatat(AT_FDCWD, chars, &out.st, at);
-        if (result == 0) {
-            struct statx sx = {};
-            sx.stx_mask = STATX_BASIC_STATS;
-            sx.stx_blksize = static_cast<uint32_t>(out.st.st_blksize);
-            sx.stx_nlink = static_cast<uint32_t>(out.st.st_nlink);
-            sx.stx_uid = out.st.st_uid;
-            sx.stx_gid = out.st.st_gid;
-            sx.stx_mode = static_cast<uint16_t>(out.st.st_mode);
-            sx.stx_ino = out.st.st_ino;
-            sx.stx_size = static_cast<uint64_t>(out.st.st_size);
-            sx.stx_blocks = static_cast<uint64_t>(out.st.st_blocks);
-            sx.stx_atime = {out.st.st_atim.tv_sec, static_cast<uint32_t>(out.st.st_atim.tv_nsec), 0};
-            sx.stx_mtime = {out.st.st_mtim.tv_sec, static_cast<uint32_t>(out.st.st_mtim.tv_nsec), 0};
-            sx.stx_ctime = {out.st.st_ctim.tv_sec, static_cast<uint32_t>(out.st.st_ctim.tv_nsec), 0};
-            sx.stx_dev_major = major(out.st.st_dev);
-            sx.stx_dev_minor = minor(out.st.st_dev);
-            sx.stx_rdev_major = major(out.st.st_rdev);
-            sx.stx_rdev_minor = minor(out.st.st_rdev);
-            out.sx = sx;
-        }
+        result = syscall(__NR_statx, AT_FDCWD, chars, at, static_cast<unsigned>(mask), &out.sx);
         size = sizeof(out.sx);
     } else {
         result = fstatat(AT_FDCWD, chars, &out.st, at);

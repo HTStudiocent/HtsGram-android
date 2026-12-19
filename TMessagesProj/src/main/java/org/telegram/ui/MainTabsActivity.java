@@ -15,7 +15,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.ShapeDrawable;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -25,7 +24,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
@@ -138,10 +136,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      * {@link #prepareDialogsActivity} places Chats before the fragment is created.
      */
     private boolean newsTabShown, callsTabShown;
-
-    /** 双击「聊天」标签：上一次点击时间，以及等待中的单击回顶（双击时取消） */
-    private long lastChatsTabClickTime;
-    private Runnable pendingChatsTabScrollToTop;
     /** A News change came while the pager moved: it is applied at the scroll's end. */
     private boolean optionalTabsPending;
     /** Pages of a kind that is no longer theirs: each is dropped once the pager rests on another page, see {@link #checkReplacedFragments}. */
@@ -386,14 +380,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
-        // 长按「聊天」：有未读时全部标为已读（可撤销），没有未读时照旧打开文件夹选择器
-        tabs[INDEX_CHATS].setOnLongClickListener(v -> {
-            final DialogsActivity chats = dialogsActivity;
-            if (chats != null && chats.markAllChatsAsRead()) {
-                return true;
-            }
-            return openFoldersSelector(v);
-        });
+        tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
@@ -417,10 +404,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
                 if (viewPager.getCurrentPosition() == position) {
                     final BaseFragment fragment = getCurrentVisibleFragment();
-                    if (index == INDEX_CHATS) {
-                        onChatsTabClick(fragment, position);
-                        return;
-                    }
                     if (fragment instanceof MainTabsActivity.TabFragmentDelegate) {
                         ((MainTabsActivity.TabFragmentDelegate) fragment).onParentScrollToTop();
                     }
@@ -944,36 +927,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     public DialogsActivity getDialogsActivity() {
         return dialogsActivity;
-    }
-
-    /**
-     * 「聊天」标签已选中时被点击：单击回到列表顶部，双击跳到下一个未读会话。
-     * 单击延后一个双击间隔执行，双击到来时取消，避免先滚到顶部再跳未读。
-     */
-    private void onChatsTabClick(BaseFragment fragment, int position) {
-        final long now = SystemClock.elapsedRealtime();
-        final boolean doubleTap = now - lastChatsTabClickTime < ViewConfiguration.getDoubleTapTimeout();
-        lastChatsTabClickTime = now;
-        if (doubleTap) {
-            if (pendingChatsTabScrollToTop != null) {
-                AndroidUtilities.cancelRunOnUIThread(pendingChatsTabScrollToTop);
-                pendingChatsTabScrollToTop = null;
-            }
-            if (fragment instanceof DialogsActivity) {
-                ((DialogsActivity) fragment).jumpToNextUnreadChat();
-            }
-            return;
-        }
-        pendingChatsTabScrollToTop = () -> {
-            pendingChatsTabScrollToTop = null;
-            if (viewPager.getCurrentPosition() != position) {
-                return;
-            }
-            if (fragment instanceof MainTabsActivity.TabFragmentDelegate) {
-                ((MainTabsActivity.TabFragmentDelegate) fragment).onParentScrollToTop();
-            }
-        };
-        AndroidUtilities.runOnUIThread(pendingChatsTabScrollToTop, ViewConfiguration.getDoubleTapTimeout());
     }
 
     /* */

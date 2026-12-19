@@ -1,15 +1,10 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.telegram.build-app-plugin'
 
-// -PABI=arm64-v8a 只打该架构包；-PABI=（留空）打含全部架构的通用包。
-// 不指定架构时：debug 默认只打 arm64-v8a（安装调试更快），release 仍按 gradle.properties 的 ABI 取值。
+// -PABI=arm64-v8a 只打该架构包；不传 -PABI 则打含全部架构的通用包。
 // 各架构包 versionCode 必须保持一致，否则 version.json 里单个 version_code 无法同时匹配所有架构。
 def htsAllAbis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
 def htsTargetAbi = (project.findProperty('ABI') ?: '').toString().trim()
-def htsReleaseRequested = gradle.startParameter.taskNames.any { String t -> t.toLowerCase().contains('release') || t.toLowerCase().contains('bundle') }
-if (htsTargetAbi.isEmpty() && !htsReleaseRequested) {
-    htsTargetAbi = 'arm64-v8a'
-}
 if (!htsTargetAbi.isEmpty() && !htsAllAbis.contains(htsTargetAbi)) {
     throw new GradleException("未知架构 -PABI=${htsTargetAbi}，可选：${htsAllAbis.join(', ')}，或不传该参数打通用包")
 }

@@ -5751,12 +5751,6 @@
     <string name="GiftTelegramPremiumOrStarsTitle">Gift Premium or Stars</string>
     <string name="GiftTelegramPremiumDescription">Let **%1$s** enjoy exclusive features of HtsGram with **HtsGram Premium**.</string>
     <string name="TelegramPremium">HtsGram Premium</string>
-    <string name="HtsGramFeatures">HtsGram features</string>
-    <string name="HtsGramFeaturesInfo">Explore HtsGram-specific features</string>
-    <string name="UnreadJumpWrapped">Back to the top</string>
-    <string name="UnreadJumpWrappedInfo">Tap to reset and start from the first unread</string>
-    <string name="MarkAllChatsRead">All chats marked as read</string>
-    <string name="MarkAllChatsReadInfo">Unread cleared in all chats</string>
     <string name="HtsGramDonate">Support HtsGram</string>
     <string name="HtsGramDonateInfo">Help keep HtsGram free and open</string>
     <string name="TelegramPremiumSubtitle">Go **beyond the limits**, get exclusive features and support us by subscribing to **HtsGram Premium**.</string>
